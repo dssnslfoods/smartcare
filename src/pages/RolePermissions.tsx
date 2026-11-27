@@ -26,6 +26,7 @@ const RESOURCES: { value: Resource; label: string }[] = [
   { value: "master_data", label: "Master Data" },
   { value: "user_management", label: "จัดการผู้ใช้" },
   { value: "role_permissions", label: "กำหนดสิทธิ์" },
+  { value: "grievance_admin", label: "ตั้งค่าร้องเรียนภายใน" },
 ];
 
 const ROLE_COLORS: Record<string, string> = {

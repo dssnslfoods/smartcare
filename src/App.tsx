@@ -17,6 +17,11 @@ import CloseCaseAdjust from "./pages/CloseCaseAdjust.tsx";
 import CallCountAdjust from "./pages/CallCountAdjust.tsx";
 import ExecutiveBrief from "./pages/ExecutiveBrief.tsx";
 import ChangePassword from "./pages/ChangePassword.tsx";
+import GrievancePublic from "./pages/GrievancePublic.tsx";
+import GrievanceTrack from "./pages/GrievanceTrack.tsx";
+import GrievanceInbox from "./pages/GrievanceInbox.tsx";
+import GrievanceDetail from "./pages/GrievanceDetail.tsx";
+import GrievanceSettings from "./pages/GrievanceSettings.tsx";
 
 const queryClient = new QueryClient();
 
@@ -39,6 +44,13 @@ const App = () => (
             <Route path="/call-count-adjust" element={<ProtectedRoute resource="call_count_adjust"><CallCountAdjust /></ProtectedRoute>} />
             <Route path="/executive-brief" element={<ProtectedRoute resource="dashboard"><ExecutiveBrief /></ProtectedRoute>} />
             <Route path="/change-password" element={<ProtectedRoute><ChangePassword /></ProtectedRoute>} />
+            {/* ร้องเรียนภายใน: ฟอร์มพนักงาน (สาธารณะ ไม่ต้อง login) */}
+            <Route path="/g/track" element={<GrievanceTrack />} />
+            <Route path="/g/:token" element={<GrievancePublic />} />
+            {/* ร้องเรียนภายใน: หลังบ้าน (สิทธิ์อ่านเนื้อหาตัดสินที่ฐานข้อมูล) */}
+            <Route path="/grievances" element={<ProtectedRoute><GrievanceInbox /></ProtectedRoute>} />
+            <Route path="/grievances/settings" element={<ProtectedRoute resource="grievance_admin"><GrievanceSettings /></ProtectedRoute>} />
+            <Route path="/grievances/:id" element={<ProtectedRoute><GrievanceDetail /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>
