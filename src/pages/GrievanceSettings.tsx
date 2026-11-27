@@ -23,6 +23,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import QrImage from "@/components/grievance/QrImage";
+import { useGrievanceFlag } from "@/components/grievance/access";
 import PosterPrint from "@/components/grievance/PosterPrint";
 import RecipientPicker, { LineIcon, PickerSelected, PickerUser } from "@/components/grievance/RecipientPicker";
 import {
@@ -748,8 +749,10 @@ function AuditTab({ overview }: { overview: GrvOverview }) {
 // ─── Page ────────────────────────────────────────────────────────────────────
 
 export default function GrievanceSettings() {
-  const { hasPermission, loading: authLoading } = useAuth();
-  const allowed = hasPermission("grievance_admin");
+  const { user, loading: authLoading } = useAuth();
+  // เฉพาะผู้ที่อยู่ในรายชื่อผู้ดูแลโมดูล (grievance_module_admins) — ไม่ใช่ admin ทุกคน
+  const adminFlag = useGrievanceFlag("grv_am_module_admin", user?.id);
+  const allowed = adminFlag === true;
   const [overview, setOverview] = useState<GrvOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -776,7 +779,7 @@ export default function GrievanceSettings() {
   }, [allowed, reload]);
 
   let body: React.ReactNode;
-  if (authLoading || (allowed && loading)) {
+  if (authLoading || adminFlag === null || (allowed && loading)) {
     body = <div className="flex justify-center py-24"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
   } else if (!allowed) {
     body = (

@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { BarChart3, List, ClipboardPlus, Database, LogOut, Users, ShieldCheck, CalendarCheck, PhoneCall, MessageSquareLock, Settings2, type LucideIcon } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { useGrievanceFlag } from "@/components/grievance/access";
 import { cn } from "@/lib/utils";
 import logoImg from "@/assets/logo.png";
 import { useAuth, Resource, AppRole } from "@/contexts/AuthContext";
@@ -9,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import NewBadge from "@/components/NewBadge";
 
-// grievanceRecipient: shown only when grv_am_recipient() is true (not role/resource based)
-const NAV_ITEMS: { path: string; label: string; icon: LucideIcon; resource?: Resource; roles?: AppRole[]; grievanceRecipient?: boolean; isNew?: boolean }[] = [
+// grievanceRecipient / grievanceAdmin: ตัดสินจากฐานข้อมูล (grv_am_recipient / grv_am_module_admin) ไม่ใช่ role
+const NAV_ITEMS: { path: string; label: string; icon: LucideIcon; resource?: Resource; roles?: AppRole[]; grievanceRecipient?: boolean; grievanceAdmin?: boolean; isNew?: boolean }[] = [
   { path: "/", label: "Dashboard", icon: BarChart3, resource: "dashboard" },
   { path: "/complaints", label: "รายการ Complaint", icon: List, resource: "complaint_list" },
   { path: "/complaints/new", label: "บันทึกใหม่", icon: ClipboardPlus, resource: "complaint_form" },
@@ -20,27 +19,8 @@ const NAV_ITEMS: { path: string; label: string; icon: LucideIcon; resource?: Res
   { path: "/users", label: "จัดการผู้ใช้", icon: Users, resource: "user_management" },
   { path: "/permissions", label: "กำหนดสิทธิ์", icon: ShieldCheck, resource: "role_permissions" },
   { path: "/grievances", label: "ร้องเรียนภายใน", icon: MessageSquareLock, grievanceRecipient: true },
-  { path: "/grievances/settings", label: "ตั้งค่าร้องเรียนภายใน", icon: Settings2, resource: "grievance_admin" },
+  { path: "/grievances/settings", label: "ตั้งค่าร้องเรียนภายใน", icon: Settings2, grievanceAdmin: true },
 ];
-
-// Cache grv_am_recipient() per user so the nav doesn't re-query on every page.
-let recipientCache: { userId: string; value: boolean } | null = null;
-
-function useIsGrievanceRecipient(userId: string | undefined): boolean {
-  const [value, setValue] = useState(() => (userId && recipientCache?.userId === userId ? recipientCache.value : false));
-  useEffect(() => {
-    if (!userId) { setValue(false); return; }
-    if (recipientCache?.userId === userId) { setValue(recipientCache.value); return; }
-    let cancelled = false;
-    supabase.rpc("grv_am_recipient").then(({ data, error }) => {
-      const v = !error && data === true;
-      if (!error) recipientCache = { userId, value: v };
-      if (!cancelled) setValue(v);
-    });
-    return () => { cancelled = true; };
-  }, [userId]);
-  return value;
-}
 
 const ROLE_LABELS: Record<string, string> = {
   admin: "ผู้ดูแลระบบ",
@@ -52,10 +32,12 @@ const ROLE_LABELS: Record<string, string> = {
 export default function TopNavBar() {
   const location = useLocation();
   const { user, role, hasPermission, signOut } = useAuth();
-  const isGrievanceRecipient = useIsGrievanceRecipient(user?.id);
+  const isGrievanceRecipient = useGrievanceFlag("grv_am_recipient", user?.id) === true;
+  const isGrievanceAdmin = useGrievanceFlag("grv_am_module_admin", user?.id) === true;
 
   const visibleItems = NAV_ITEMS.filter(item => {
     if (item.grievanceRecipient) return isGrievanceRecipient;
+    if (item.grievanceAdmin) return isGrievanceAdmin;
     if (item.roles) return role !== null && item.roles.includes(role);
     if (!item.resource) return true;
     return hasPermission(item.resource);

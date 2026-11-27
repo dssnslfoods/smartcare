@@ -49,7 +49,7 @@ const App = () => (
             <Route path="/g/:token" element={<GrievancePublic />} />
             {/* ร้องเรียนภายใน: หลังบ้าน (สิทธิ์อ่านเนื้อหาตัดสินที่ฐานข้อมูล) */}
             <Route path="/grievances" element={<ProtectedRoute><GrievanceInbox /></ProtectedRoute>} />
-            <Route path="/grievances/settings" element={<ProtectedRoute resource="grievance_admin"><GrievanceSettings /></ProtectedRoute>} />
+            <Route path="/grievances/settings" element={<ProtectedRoute><GrievanceSettings /></ProtectedRoute>} />
             <Route path="/grievances/:id" element={<ProtectedRoute><GrievanceDetail /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
