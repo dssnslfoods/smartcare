@@ -3,6 +3,7 @@
 //   1) ผู้รับกด "เชื่อมต่อ LINE" ในระบบ ได้รหัส 6 ตัว (อายุ 15 นาที)
 //   2) เพิ่มเพื่อน OA แล้วพิมพ์รหัสนั้นในแชต
 //   3) function นี้ตรวจลายเซ็น LINE แล้วผูก LINE userId กับบัญชีผู้ใช้
+//   ยกเลิก: พิมพ์ "ยกเลิกการเชื่อมต่อ" / "unlink" ในแชต หรือบล็อก OA → ลบการผูก
 //
 // deploy ด้วย verify_jwt = false (LINE ไม่ส่ง Supabase JWT) — ความปลอดภัยมาจากการตรวจ X-Line-Signature
 
@@ -53,6 +54,11 @@ Deno.serve(async (req) => {
     return new Response("bad request", { status: 400 });
   }
 
+  const UNLINK_WORDS = new Set(["ยกเลิกการเชื่อมต่อ", "ยกเลิกเชื่อมต่อ", "ยกเลิก", "unlink"]);
+  const HELP =
+    "พิมพ์รหัสเชื่อมต่อ 6 ตัวจากระบบ SmartCare เพื่อรับแจ้งเตือน\n" +
+    "หรือพิมพ์ \"ยกเลิกการเชื่อมต่อ\" เพื่อหยุดรับแจ้งเตือน";
+
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
   });
@@ -60,6 +66,13 @@ Deno.serve(async (req) => {
   for (const ev of payload.events ?? []) {
     const lineUserId: string | undefined = ev?.source?.userId;
     if (!lineUserId || ev?.source?.type !== "user") continue;
+
+    if (ev.type === "unfollow") {
+      // ผู้ใช้บล็อก OA → ส่งแจ้งเตือนไม่ได้อยู่แล้ว ลบการผูกทิ้ง
+      const { error } = await db.rpc("grv_line_unlink_by_line", { p_line_user_id: lineUserId });
+      if (error) console.error("grv_line_unlink_by_line error:", error.message);
+      continue;
+    }
 
     if (ev.type === "follow") {
       await reply(ev.replyToken,
@@ -69,15 +82,27 @@ Deno.serve(async (req) => {
     }
 
     if (ev.type === "message" && ev.message?.type === "text") {
-      const text = String(ev.message.text ?? "").trim().toUpperCase();
+      const rawText = String(ev.message.text ?? "").trim();
+      if (UNLINK_WORDS.has(rawText.replace(/\s+/g, "").toLowerCase())) {
+        const { data: removed, error } = await db.rpc("grv_line_unlink_by_line", { p_line_user_id: lineUserId });
+        if (error) console.error("grv_line_unlink_by_line error:", error.message);
+        await reply(ev.replyToken, error
+          ? "ยกเลิกไม่สำเร็จ กรุณาลองใหม่ หรือกด \"ยกเลิกการเชื่อมต่อ\" ในระบบ SmartCare"
+          : removed === true
+            ? "ยกเลิกการเชื่อมต่อแล้ว ท่านจะไม่ได้รับแจ้งเตือนเรื่องร้องเรียนทาง LINE อีก\nหากต้องการรับใหม่ ให้สร้างรหัสเชื่อมต่อในระบบ SmartCare"
+            : "บัญชี LINE นี้ไม่ได้เชื่อมต่อกับระบบอยู่แล้ว");
+        continue;
+      }
+      const text = rawText.toUpperCase();
       if (!/^[A-Z0-9]{6}$/.test(text)) {
-        await reply(ev.replyToken, "กรุณาพิมพ์รหัสเชื่อมต่อ 6 ตัวจากระบบ SmartCare");
+        await reply(ev.replyToken, HELP);
         continue;
       }
       const { data: linked, error } = await db.rpc("grv_line_link", { p_code: text, p_line_user_id: lineUserId });
       if (error) console.error("grv_line_link error:", error.message);
       await reply(ev.replyToken, linked === true
-        ? "✅ เชื่อมต่อสำเร็จ ท่านจะได้รับแจ้งเตือนเมื่อมีเรื่องร้องเรียนใหม่ (ข้อความแจ้งเตือนจะไม่มีเนื้อหาเรื่อง)"
+        ? "✅ เชื่อมต่อสำเร็จ ท่านจะได้รับแจ้งเตือนเมื่อมีเรื่องร้องเรียนใหม่ (ข้อความแจ้งเตือนจะไม่มีเนื้อหาเรื่อง)\n" +
+          "หากต้องการหยุดรับแจ้งเตือน พิมพ์ \"ยกเลิกการเชื่อมต่อ\""
         : "รหัสไม่ถูกต้องหรือหมดอายุแล้ว กรุณาขอรหัสใหม่ในระบบ SmartCare");
     }
   }
