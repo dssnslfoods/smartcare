@@ -75,7 +75,8 @@ export interface GrvRecipient {
 
 export interface GrvChannel {
   id: string;
-  company_id: string | null;
+  /** null = ทุกบริษัทในเครือ (รวมบริษัทที่เพิ่มภายหลัง); array = เฉพาะบริษัทที่เลือก */
+  company_ids: string[] | null;
   name_th: string;
   name_en: string;
   sort_order: number;

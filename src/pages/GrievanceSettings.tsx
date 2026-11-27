@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -28,14 +29,15 @@ import {
   GrvAuditRow, GrvChannel, GrvOverview, errMessage, fmtDateTime, grvRpc, grvSetRecipients, intakeUrl,
 } from "@/components/grievance/shared";
 
-const GROUP_SCOPE = "__group__"; // channel.company_id = null → ทุกบริษัทในเครือ
+const GROUP_SCOPE = "__group__"; // channel.company_ids = null → ทุกบริษัทในเครือ
 const ALL = "ALL";
 
 // ─── Channels tab ────────────────────────────────────────────────────────────
 
 interface ChannelForm {
   id: string | null;
-  scope: string; // company id or GROUP_SCOPE
+  allCompanies: boolean; // true → ทุกบริษัทในเครือ (company_ids = null)
+  companyIds: string[]; // บริษัทที่เลือก เมื่อ allCompanies = false
   name_th: string;
   name_en: string;
   sort_order: string;
@@ -59,13 +61,13 @@ function ChannelsTab({ overview, reload }: { overview: GrvOverview; reload: () =
     return m;
   }, [overview.companies]);
 
-  const scopeLabel = (companyId: string | null) =>
-    companyId ? (companyName.get(companyId) ?? "-") : "ทุกบริษัทในเครือ";
+  const scopeLabel = (ids: string[] | null) =>
+    ids === null ? "ทุกบริษัทในเครือ" : ids.map(id => companyName.get(id) ?? "-").join(", ");
 
   const channels = useMemo(() => overview.channels.filter(ch => {
     if (companyFilter === ALL) return true;
-    if (companyFilter === GROUP_SCOPE) return ch.company_id === null;
-    return ch.company_id === companyFilter || ch.company_id === null;
+    if (companyFilter === GROUP_SCOPE) return ch.company_ids === null;
+    return ch.company_ids === null || ch.company_ids.includes(companyFilter);
   }), [overview.channels, companyFilter]);
 
   const pickerUsers: PickerUser[] = useMemo(() => overview.users.map(u => ({
@@ -78,7 +80,8 @@ function ChannelsTab({ overview, reload }: { overview: GrvOverview; reload: () =
   function openNewChannel() {
     setForm({
       id: null,
-      scope: companyFilter !== ALL ? companyFilter : GROUP_SCOPE,
+      allCompanies: companyFilter === ALL || companyFilter === GROUP_SCOPE,
+      companyIds: companyFilter !== ALL && companyFilter !== GROUP_SCOPE ? [companyFilter] : [],
       name_th: "",
       name_en: "",
       sort_order: String((overview.channels.reduce((m, c) => Math.max(m, c.sort_order ?? 0), 0) || 0) + 10),
@@ -89,7 +92,8 @@ function ChannelsTab({ overview, reload }: { overview: GrvOverview; reload: () =
   function openEditChannel(ch: GrvChannel) {
     setForm({
       id: ch.id,
-      scope: ch.company_id ?? GROUP_SCOPE,
+      allCompanies: ch.company_ids === null,
+      companyIds: ch.company_ids ?? [],
       name_th: ch.name_th,
       name_en: ch.name_en,
       sort_order: String(ch.sort_order ?? 0),
@@ -100,7 +104,7 @@ function ChannelsTab({ overview, reload }: { overview: GrvOverview; reload: () =
   async function saveChannel(f: ChannelForm) {
     return grvRpc<string>("grv_admin_save_channel", {
       p_id: f.id,
-      p_company_id: f.scope === GROUP_SCOPE ? null : f.scope,
+      p_company_ids: f.allCompanies ? null : f.companyIds,
       p_name_th: f.name_th.trim(),
       p_name_en: f.name_en.trim(),
       p_sort_order: Number.parseInt(f.sort_order, 10) || 0,
@@ -112,6 +116,10 @@ function ChannelsTab({ overview, reload }: { overview: GrvOverview; reload: () =
     if (!form) return;
     if (!form.name_th.trim() || !form.name_en.trim()) {
       toast.error("กรุณากรอกชื่อช่องทางทั้งภาษาไทยและภาษาอังกฤษ");
+      return;
+    }
+    if (!form.allCompanies && form.companyIds.length === 0) {
+      toast.error("กรุณาเลือกบริษัทอย่างน้อย 1 บริษัท");
       return;
     }
     setSavingChannel(true);
@@ -131,7 +139,8 @@ function ChannelsTab({ overview, reload }: { overview: GrvOverview; reload: () =
     setTogglingId(ch.id);
     try {
       await saveChannel({
-        id: ch.id, scope: ch.company_id ?? GROUP_SCOPE, name_th: ch.name_th, name_en: ch.name_en,
+        id: ch.id, allCompanies: ch.company_ids === null, companyIds: ch.company_ids ?? [],
+        name_th: ch.name_th, name_en: ch.name_en,
         sort_order: String(ch.sort_order ?? 0), is_active: val,
       });
       toast.success(val ? "เปิดใช้งานช่องทางแล้ว" : "ปิดใช้งานช่องทางแล้ว");
@@ -221,8 +230,8 @@ function ChannelsTab({ overview, reload }: { overview: GrvOverview; reload: () =
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 mt-1">
                       <Badge variant="outline" className="text-[10px] gap-1">
-                        {ch.company_id === null && <Layers className="h-3 w-3" />}
-                        {scopeLabel(ch.company_id)}
+                        {ch.company_ids === null && <Layers className="h-3 w-3" />}
+                        {scopeLabel(ch.company_ids)}
                       </Badge>
                       <span className="text-[11px] text-muted-foreground">ลำดับ {ch.sort_order}</span>
                       <span className="text-[11px] text-muted-foreground">· ยังไม่มีผู้เปิดอ่าน {Number(ch.unopened_count ?? 0).toLocaleString("th-TH")} เรื่อง</span>
@@ -314,14 +323,59 @@ function ChannelsTab({ overview, reload }: { overview: GrvOverview; reload: () =
                 <Input value={form.name_en} onChange={e => setForm({ ...form, name_en: e.target.value })} placeholder="e.g. To Managing Director" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs">ขอบเขต</Label>
-                <Select value={form.scope} onValueChange={v => setForm({ ...form, scope: v })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={GROUP_SCOPE}>ทุกบริษัทในเครือ</SelectItem>
-                    {overview.companies.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-                  </SelectContent>
-                </Select>
+                <div className="flex items-center justify-between">
+                  <Label className="text-xs">ขอบเขต (บริษัทที่เห็นช่องทางนี้ในแบบฟอร์ม)</Label>
+                  {!form.allCompanies && (
+                    <div className="flex items-center gap-2 text-[11px]">
+                      <button type="button" className="text-primary hover:underline"
+                        onClick={() => setForm({ ...form, companyIds: overview.companies.map(c => c.id) })}>
+                        เลือกทั้งหมด
+                      </button>
+                      <span className="text-muted-foreground">·</span>
+                      <button type="button" className="text-primary hover:underline"
+                        onClick={() => setForm({ ...form, companyIds: [] })}>
+                        ล้าง
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <div className="rounded-xl border border-white/10 p-3 space-y-2">
+                  <label className="flex items-start gap-2.5 cursor-pointer">
+                    <Checkbox
+                      className="mt-0.5"
+                      checked={form.allCompanies}
+                      onCheckedChange={v => setForm({ ...form, allCompanies: v === true })}
+                    />
+                    <span className="text-sm leading-tight">
+                      ทุกบริษัทในเครือ
+                      <span className="block text-[11px] text-muted-foreground">รวมบริษัทที่จะเพิ่มเข้ามาในอนาคตด้วย</span>
+                    </span>
+                  </label>
+                  {!form.allCompanies && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-white/10 pt-2">
+                      {overview.companies.map(c => {
+                        const checked = form.companyIds.includes(c.id);
+                        return (
+                          <label key={c.id} className="flex items-center gap-2.5 cursor-pointer text-sm">
+                            <Checkbox
+                              checked={checked}
+                              onCheckedChange={v => setForm({
+                                ...form,
+                                companyIds: v === true
+                                  ? [...form.companyIds, c.id]
+                                  : form.companyIds.filter(id => id !== c.id),
+                              })}
+                            />
+                            {c.name}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
+                  {!form.allCompanies && form.companyIds.length === 0 && (
+                    <p className="text-[11px] text-amber-500">เลือกอย่างน้อย 1 บริษัท</p>
+                  )}
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
@@ -622,8 +676,10 @@ function AuditTab({ overview }: { overview: GrvOverview }) {
     switch (r.action) {
       case "channel_created":
       case "channel_updated": {
-        const cid = d.company_id as string | null | undefined;
-        const scope = cid ? (companyName.get(cid) ?? "-") : "ทุกบริษัทในเครือ";
+        const ids = d.company_ids as string[] | null | undefined;
+        const scope = Array.isArray(ids)
+          ? ids.map(id => companyName.get(id) ?? "-").join(", ")
+          : "ทุกบริษัทในเครือ";
         const parts = [`ชื่อ: ${String(d.name_th ?? "-")}`, `ขอบเขต: ${scope}`];
         if (typeof d.is_active === "boolean") parts.push(d.is_active ? "เปิดใช้งาน" : "ปิดใช้งาน");
         return parts.join(" · ");
