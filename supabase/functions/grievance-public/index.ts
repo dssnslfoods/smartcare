@@ -35,6 +35,20 @@ function clientIp(req: Request): string {
   return req.headers.get("x-real-ip")?.trim() || "unknown";
 }
 
+// salt สำหรับ hash IP เก็บใน Supabase Vault (secret "grievance_rate_salt")
+// อ่านครั้งเดียวต่อ instance แล้ว cache ไว้ — IP จริงไม่ถูกส่งเข้าฐานข้อมูล
+let cachedSalt: string | null = null;
+async function rateSalt(db: ReturnType<typeof createClient>): Promise<string | null> {
+  if (cachedSalt) return cachedSalt;
+  const { data, error } = await db.rpc("grv_rate_salt");
+  if (error || typeof data !== "string" || data.length < 16) {
+    console.error("rate salt unavailable:", error?.message ?? "empty");
+    return null;
+  }
+  cachedSalt = data;
+  return cachedSalt;
+}
+
 function str(v: unknown, max: number): string | null {
   if (typeof v !== "string") return null;
   const s = v.trim();
@@ -78,7 +92,8 @@ Deno.serve(async (req) => {
   // rate limit: hash(IP + วันที่ + salt) ไม่เก็บ IP จริง
   const ip = clientIp(req);
   const day = new Date().toISOString().slice(0, 10);
-  const salt = Deno.env.get("GRIEVANCE_RATE_SALT") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!.slice(-16);
+  const salt = await rateSalt(db);
+  if (!salt) return json(req, { ok: false, error: "server_error" }, 500);
   const keyHash = await sha256Hex(`${action}|${ip}|${day}|${salt}`);
   const { data: allowed, error: rateErr } = await db.rpc("grv_public_rate_hit", {
     p_key_hash: keyHash, p_max: LIMITS[action],
