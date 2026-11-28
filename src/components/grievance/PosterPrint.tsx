@@ -12,6 +12,7 @@ interface Props {
 }
 
 function Poster({ companyName, url }: { companyName: string; url: string }) {
+  const trackUrl = trackUrlFor(url);
   return (
     <div className="mx-auto flex max-w-[560px] flex-col items-center gap-5 bg-white p-8 text-center text-black">
       <div className="text-base font-semibold text-black/70">{companyName}</div>
@@ -25,8 +26,25 @@ function Poster({ companyName, url }: { companyName: string; url: string }) {
         <li>ใช้อินเทอร์เน็ตมือถือส่วนตัวเพื่อความเป็นส่วนตัว</li>
         <li className="text-black/60">Use your personal mobile data for privacy</li>
       </ul>
+      <div className="flex w-full items-center gap-4 border-t border-dashed border-black/30 pt-5 text-left">
+        <QrImage value={trackUrl} size={110} printMode />
+        <div className="min-w-0 space-y-1">
+          <div className="text-base font-bold">ติดตามเรื่องที่ส่งแล้ว</div>
+          <div className="text-sm text-black/70">Track a submitted report</div>
+          <div className="text-xs text-black/70">ใช้รหัสติดตาม 12 ตัวที่ได้รับหลังส่งเรื่อง · Use your 12-character tracking code</div>
+          <div className="break-all font-mono text-xs">{trackUrl}</div>
+        </div>
+      </div>
     </div>
   );
+}
+
+function trackUrlFor(url: string): string {
+  try {
+    return new URL("/g/track", url).toString();
+  } catch {
+    return `${window.location.origin}/g/track`;
+  }
 }
 
 // While the poster dialog is open, a print-only copy is portaled to <body> and
