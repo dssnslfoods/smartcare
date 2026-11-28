@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Copy,
   Globe,
+  ImageDown,
   Loader2,
   QrCode,
   ShieldCheck,
@@ -34,6 +35,7 @@ import {
   type GrvFormField,
   type GrvFormValues,
 } from "@/lib/grievancePublicApi";
+import { buildCodeImage, saveImage } from "@/lib/grievanceCodeImage";
 
 /* ------------------------------------------------------------------ */
 /* โครงหน้าร่วมของหน้าสาธารณะ (ไม่มี TopNavBar / ไม่ต้องล็อกอิน)          */
@@ -680,6 +682,26 @@ function SuccessView({
     }
   };
 
+  const [saving, setSaving] = useState(false);
+  const saveAsImage = async () => {
+    setSaving(true);
+    try {
+      const blob = await buildCodeImage(result.ref_no, result.tracking_code, `${window.location.origin}/g/track`, {
+        title: t("image.title"),
+        refLabel: t("success.refNo"),
+        codeLabel: t("success.trackingCode"),
+        trackAt: t("image.trackAt"),
+        secret: t("image.secret"),
+      });
+      const outcome = await saveImage(blob, `${result.ref_no}.png`);
+      if (outcome === "saved") toast.success(t("success.saveImageDone"));
+    } catch {
+      toast.error(t("success.saveImageFailed"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <div className="space-y-2 pt-2 text-center">
@@ -691,6 +713,13 @@ function SuccessView({
       <GrvCard className="space-y-4">
         <CodeRow label={t("success.refNo")} value={result.ref_no} copyLabel={t("common.copy")} onCopy={copy} />
         <CodeRow label={t("success.trackingCode")} value={result.tracking_code} copyLabel={t("common.copy")} onCopy={copy} />
+        <div className="space-y-1.5">
+          <Button type="button" variant="secondary" className="h-12 w-full gap-2" onClick={saveAsImage} disabled={saving}>
+            {saving ? <Loader2 className="animate-spin" /> : <ImageDown />}
+            {saving ? t("success.saveImageSaving") : t("success.saveImage")}
+          </Button>
+          <p className="text-xs leading-relaxed text-muted-foreground">{t("success.saveImageHint")}</p>
+        </div>
       </GrvCard>
 
       <div role="alert" className="space-y-1.5 rounded-xl border-2 border-[hsl(var(--kpi-yellow))] bg-[hsl(var(--kpi-yellow)/0.12)] px-4 py-3">
