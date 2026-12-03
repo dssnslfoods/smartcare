@@ -4,11 +4,22 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+// อนุญาตเฉพาะ origin ของแอป (เพิ่มได้ผ่าน env ALLOWED_ORIGINS คั่นด้วย comma)
+const ALLOWED_ORIGINS = new Set(
+  (Deno.env.get("ALLOWED_ORIGINS") ??
+    "https://smartcare-2026.web.app,https://smartcare-2026.firebaseapp.com,http://localhost:8080,http://localhost:5173")
+    .split(",").map((o) => o.trim()).filter(Boolean),
+);
+
+function corsHeaders(req: Request): Record<string, string> {
+  const origin = req.headers.get("Origin") ?? "";
+  return {
+    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.has(origin) ? origin : "null",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+}
 
 const TH_MONTH_LONG = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
 
@@ -221,8 +232,36 @@ function buildTemplateBrief(stats: AggregatedStats) {
 }
 
 Deno.serve(async (req) => {
+  const CORS = corsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: CORS });
+  }
+
+  // ตรวจตัวผู้เรียก: ต้อง login, บัญชี active และมีสิทธิ์ dashboard
+  const authHeader = req.headers.get("Authorization");
+  if (!authHeader) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401, headers: { ...CORS, "Content-Type": "application/json" },
+    });
+  }
+  const callerClient = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_ANON_KEY")!,
+    { global: { headers: { Authorization: authHeader } } },
+  );
+  const { data: { user: caller }, error: authError } = await callerClient.auth.getUser();
+  if (authError || !caller) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401, headers: { ...CORS, "Content-Type": "application/json" },
+    });
+  }
+  const { data: allowed, error: permError } = await callerClient.rpc("has_resource_access", {
+    p_resource: "dashboard",
+  });
+  if (permError || allowed !== true) {
+    return new Response(JSON.stringify({ error: "ไม่มีสิทธิ์สร้างรายงานผู้บริหาร" }), {
+      status: 403, headers: { ...CORS, "Content-Type": "application/json" },
+    });
   }
 
   try {

@@ -1,3 +1,4 @@
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useMemo, useState } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
@@ -103,6 +104,7 @@ function severityColor(count: number, maxCount: number): string {
 }
 
 export default function RecurringProblemsTab({ data }: Props) {
+  const isMobile = useIsMobile();
   const { status: ttsStatus, supported, speak, pause, cancel } = useTTS();
   const [openPattern, setOpenPattern] = useState<Pattern | null>(null);
 
@@ -275,7 +277,7 @@ export default function RecurringProblemsTab({ data }: Props) {
           <BarChart data={chartData} layout="vertical" margin={{ left: 20, right: 30 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(217,19%,27%)" horizontal={false} />
             <XAxis type="number" stroke="#94a3b8" allowDecimals={false} />
-            <YAxis type="category" dataKey="name" stroke="#94a3b8" width={150} tick={{ fontSize: 11 }} />
+            <YAxis type="category" dataKey="name" stroke="#94a3b8" width={isMobile ? 96 : 150} tick={{ fontSize: 11 }} />
             <Tooltip
               contentStyle={tooltipStyle}
               formatter={(v: any) => [`${v} ครั้ง`, "จำนวน"]}
@@ -302,7 +304,7 @@ export default function RecurringProblemsTab({ data }: Props) {
           <span className="text-[11px] font-normal text-muted-foreground ml-1">— แถบสีฟ้า = Top 10</span>
         </div>
         <div className="overflow-auto">
-          <Table>
+          <Table className="min-w-[640px]">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-10">#</TableHead>
@@ -469,7 +471,7 @@ export default function RecurringProblemsTab({ data }: Props) {
               </div>
             )}
 
-            <Table>
+            <Table className="min-w-[640px]">
               <TableHeader>
                 <TableRow>
                   <TableHead>เลขที่</TableHead>

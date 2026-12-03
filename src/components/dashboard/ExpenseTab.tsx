@@ -1,3 +1,4 @@
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useEffect, useMemo, useState } from "react";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -45,6 +46,7 @@ const fmtDate = (d: string | null) => {
 type SortKey = "number" | "date" | "org" | "items" | "total";
 
 export default function ExpenseTab({ data }: Props) {
+  const isMobile = useIsMobile();
   const [types, setTypes] = useState<ExpenseTypeRef[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -217,7 +219,7 @@ export default function ExpenseTab({ data }: Props) {
           <BarChart data={summary.byType} layout="vertical" margin={{ top: 0, right: 90, left: 10, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.3} horizontal={false} />
             <XAxis type="number" tick={{ fill: "#94a3b8", fontSize: 11 }} tickFormatter={bahtShort} />
-            <YAxis type="category" dataKey="name" width={260} tick={{ fill: "#cbd5e1", fontSize: 12 }} interval={0} />
+            <YAxis type="category" dataKey="name" width={isMobile ? 96 : 260} tick={{ fill: "#cbd5e1", fontSize: 12 }} interval={0} />
             <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "rgba(148,163,184,0.08)" }} formatter={(v: number) => [`${baht(v)} บาท`, "ค่าใช้จ่าย"]} />
             <Bar dataKey="value" radius={[0, 4, 4, 0]} minPointSize={2}>
               {summary.byType.map(t => <Cell key={t.name} fill={t.name === UNSPECIFIED_TYPE ? "#64748b" : BAR_COLOR} />)}
@@ -282,7 +284,7 @@ export default function ExpenseTab({ data }: Props) {
           <BarChart data={top10} layout="vertical" margin={{ top: 0, right: 100, left: 10, bottom: 0 }}>
             <XAxis type="number" hide />
             <YAxis
-              type="category" dataKey="name" width={190} interval={0}
+              type="category" dataKey="name" width={isMobile ? 96 : 190} interval={0}
               tick={({ x, y, payload, index }: any) => (
                 <text x={x} y={y} dy={4} textAnchor="end" fontSize={12} fill="#7dd3fc"
                   style={{ cursor: "pointer", textDecoration: "underline" }}
@@ -382,6 +384,7 @@ function foldTail(groups: ExpenseGroup[], max = MAX_RANK): ExpenseGroup[] {
 function RankCard({ icon: Icon, tint, iconCls, color, title, subtitle, groups }: {
   icon: any; tint: string; iconCls: string; color: string; title: string; subtitle: string; groups: ExpenseGroup[];
 }) {
+  const isMobile = useIsMobile();
   const rows = foldTail(groups).map(g => ({ ...g, label: `${bahtShort(g.value)} · ${g.pct.toFixed(1)}% · ${g.count} Case` }));
   return (
     <div className="chart-card">
@@ -393,7 +396,7 @@ function RankCard({ icon: Icon, tint, iconCls, color, title, subtitle, groups }:
       <ResponsiveContainer width="100%" height={Math.max(160, rows.length * 38)}>
         <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 150, left: 0, bottom: 0 }}>
           <XAxis type="number" hide />
-          <YAxis type="category" dataKey="name" width={130} interval={0} tick={{ fill: "#cbd5e1", fontSize: 12 }} />
+          <YAxis type="category" dataKey="name" width={isMobile ? 96 : 130} interval={0} tick={{ fill: "#cbd5e1", fontSize: 12 }} />
           <Tooltip
             contentStyle={tooltipStyle} cursor={{ fill: "rgba(148,163,184,0.08)" }}
             formatter={(v: number, _n, p: any) => [`${baht(v)} บาท (${p.payload.pct.toFixed(1)}%) · ${p.payload.count} Case · เฉลี่ย ${baht(p.payload.avg)}`, "ค่าใช้จ่าย"]}

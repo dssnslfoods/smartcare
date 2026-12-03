@@ -1,6 +1,8 @@
 
 const URL = "https://adynnacxcnzlcrcqrqge.supabase.co/rest/v1";
-const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFkeW5uYWN4Y256bGNyY3FycWdlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM0NDY2MzksImV4cCI6MjA4OTAyMjYzOX0.ex34poZuFNqOXwhhY2wIsBjMSLiu8vrx6T0S4OHbjq8";
+// ต้องตั้ง env SUPABASE_SERVICE_ROLE_KEY ก่อนรัน (ห้ามใส่ key ลงในไฟล์)
+const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+if (!KEY) { console.error("Missing SUPABASE_SERVICE_ROLE_KEY"); process.exit(1); }
 
 async function updateSubTypes() {
   console.log("Fetching sub-types...");

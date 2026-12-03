@@ -94,7 +94,7 @@ export default function RolePermissions() {
     <div className="min-h-screen bg-background text-foreground">
       <TopNavBar />
 
-      <div className="max-w-[1440px] mx-auto px-6 py-6">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6">
         <Card className="glass-card border-white/5">
           <CardHeader className="pb-4">
             <div className="flex items-center gap-3">
@@ -117,7 +117,7 @@ export default function RolePermissions() {
               </div>
             ) : (
               <div className="rounded-xl border border-white/5 overflow-hidden">
-                <Table>
+                <Table className="min-w-[760px]">
                   <TableHeader>
                     <TableRow className="border-white/5 hover:bg-transparent">
                       <TableHead className="text-xs font-semibold text-muted-foreground uppercase tracking-wider w-[200px]">

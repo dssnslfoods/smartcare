@@ -23,7 +23,7 @@ function DatePickerInput({ value, onChange, placeholder }: { value: Date | undef
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" className="h-9 w-[155px] justify-start text-sm font-normal gap-2">
+        <Button variant="outline" className="h-9 w-[136px] sm:w-[155px] justify-start text-sm font-normal gap-2">
           <CalendarIcon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
           {value ? (
             <span>{format(value, "d MMM yyyy", { locale: th })}</span>
@@ -497,16 +497,16 @@ export default function ComplaintList() {
     <div className="min-h-screen bg-background text-foreground">
       <TopNavBar />
 
-      <div className="max-w-[1440px] mx-auto px-6 py-6">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6">
         {/* Page Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 sm:mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-foreground tracking-tight">รายการข้อร้องเรียน</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">รายการข้อร้องเรียน</h1>
             <p className="text-sm text-muted-foreground mt-1">
               ทั้งหมด <span className="text-primary font-semibold">{totalCount}</span> รายการ
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {role === "admin" && (
               <Button size="sm" variant="outline" className="gap-1.5" onClick={handleExport} disabled={exporting || totalCount === 0}>
                 {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}
@@ -563,7 +563,7 @@ export default function ComplaintList() {
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-xs text-muted-foreground whitespace-nowrap">วันที่แจ้ง:</span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <DatePickerInput value={dateFrom} onChange={setDateFrom} placeholder="ตั้งแต่วันที่" />
                 <span className="text-muted-foreground text-xs">–</span>
                 <DatePickerInput value={dateTo} onChange={setDateTo} placeholder="ถึงวันที่" />
@@ -573,7 +573,7 @@ export default function ComplaintList() {
                   </Button>
                 )}
               </div>
-              <span className="text-xs text-muted-foreground whitespace-nowrap ml-2">เดือนที่ปิด:</span>
+              <span className="text-xs text-muted-foreground whitespace-nowrap sm:ml-2">เดือนที่ปิด:</span>
               <Select value={closeMonthFilter} onValueChange={setCloseMonthFilter}>
                 <SelectTrigger className="w-[130px]"><SelectValue placeholder="ทุกเดือน" /></SelectTrigger>
                 <SelectContent>
@@ -603,7 +603,7 @@ export default function ComplaintList() {
           {/* Table */}
           <div className="glass rounded-2xl overflow-hidden">
             <div className="overflow-x-auto">
-              <Table>
+              <Table className="min-w-[1100px]">
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-[100px]">
@@ -743,7 +743,7 @@ export default function ComplaintList() {
           </div>
 
           {/* Pagination */}
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <span>แสดง</span>
               <Select value={String(pageSize)} onValueChange={v => setPageSize(Number(v))}>

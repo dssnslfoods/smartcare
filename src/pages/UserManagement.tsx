@@ -294,9 +294,9 @@ export default function UserManagement() {
   return (
     <div className="min-h-screen bg-background">
       <TopNavBar />
-      <main className="max-w-[1400px] mx-auto px-6 py-8">
+      <main className="max-w-[1400px] mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-8">
         <Card className="border-border/50 shadow-lg">
-          <CardHeader className="flex flex-row items-center justify-between pb-4">
+          <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 space-y-0 pb-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
                 <Users className="h-5 w-5 text-primary" />
@@ -318,7 +318,7 @@ export default function UserManagement() {
               </div>
             ) : (
               <div className="rounded-lg border border-border overflow-hidden">
-                <Table>
+                <Table className="min-w-[820px]">
                   <TableHeader>
                     <TableRow className="bg-muted/30">
                       <TableHead className="font-semibold">ชื่อ</TableHead>
@@ -445,7 +445,7 @@ export default function UserManagement() {
               <Input value={formDepartment} onChange={(e) => setFormDepartment(e.target.value)} placeholder="เช่น QA, Production" />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label>บริษัท</Label>
                 <Select value={formCompanyId} onValueChange={(v) => { setFormCompanyId(v); setFormBranchId(""); }}>

@@ -156,14 +156,14 @@ export default function ExecutiveBrief() {
         <TopNavBar />
       </div>
 
-      <div className="max-w-[1100px] mx-auto px-6 py-6">
+      <div className="max-w-[1100px] mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6">
         {/* Page header - hidden when printing */}
         <div className="print:hidden mb-5 flex items-start justify-between gap-4 flex-wrap">
           <div>
             <Link to="/" className="text-xs text-muted-foreground hover:text-primary inline-flex items-center gap-1 mb-2">
               <ArrowLeft className="w-3 h-3" /> กลับสู่ Dashboard
             </Link>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
+            <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
               <Sparkles className="w-6 h-6 text-violet-400" />
               SmartCare Intelligent Report
             </h1>

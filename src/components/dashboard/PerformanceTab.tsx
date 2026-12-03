@@ -263,7 +263,7 @@ export default function PerformanceTab({ data }: Props) {
             <DialogTitle>รายการ Complaint (ใช้เวลาแก้ {openBucket})</DialogTitle>
           </DialogHeader>
           <div className="flex-1 overflow-auto mt-4">
-            <Table>
+            <Table className="min-w-[640px]">
               <TableHeader>
                 <TableRow>
                   <TableHead>เลขที่</TableHead>

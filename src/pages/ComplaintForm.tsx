@@ -469,9 +469,9 @@ export default function ComplaintForm() {
     <div className="min-h-screen bg-background">
       <TopNavBar />
 
-      <div className="max-w-[1440px] mx-auto px-6 py-6">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-foreground tracking-tight">บันทึกข้อร้องเรียน</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">บันทึกข้อร้องเรียน</h1>
           <p className="text-sm text-muted-foreground mt-1">กรอกข้อมูล Complaint ใหม่เข้าระบบ</p>
         </div>
 

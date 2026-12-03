@@ -1037,7 +1037,7 @@ function TableTab({ config, refs, onRefsRefresh }: TableTabProps) {
               </div>
             ) : (
               <div className="overflow-auto max-h-[520px]">
-                <Table>
+                <Table className="min-w-[640px]">
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
                       {/* Checkbox select-all */}
@@ -1198,7 +1198,7 @@ function TableTab({ config, refs, onRefsRefresh }: TableTabProps) {
                   ตัวอย่างข้อมูล (แสดง {importPreview.rows.length} แถวแรก)
                 </p>
                 <div className="rounded-lg border border-border overflow-auto max-h-48">
-                  <Table>
+                  <Table className="min-w-max">
                     <TableHeader>
                       <TableRow>
                         {importPreview.headers.slice(0, 7).map(h => (
@@ -1295,9 +1295,9 @@ export default function MasterData() {
   return (
     <div className="min-h-screen bg-background">
       <TopNavBar />
-      <div className="max-w-[1440px] mx-auto px-6 py-6">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-foreground tracking-tight flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight flex items-center gap-2">
             <Database className="h-6 w-6 text-primary" />
             Master Data Management
           </h1>

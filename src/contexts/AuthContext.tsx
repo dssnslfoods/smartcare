@@ -13,7 +13,8 @@ export type Resource =
   | "call_count_adjust"
   | "master_data"
   | "user_management"
-  | "role_permissions";
+  | "role_permissions"
+  | "grievance_admin";
 
 export interface UserProfile {
   company_id: string | null;
