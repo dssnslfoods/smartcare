@@ -1,3 +1,4 @@
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useState } from "react";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell
@@ -54,6 +55,7 @@ function applyMatrixGrouping(
 }
 
 export default function GroupsTab({ data }: Props) {
+  const isMobile = useIsMobile();
   const { status: ttsStatus, supported, speak, pause, cancel } = useTTS();
   const [groupCDC, setGroupCDC] = useState(false);
   const [sortCol, setSortCol] = useState<string | null>(null);
@@ -138,7 +140,7 @@ export default function GroupsTab({ data }: Props) {
             <BarChart data={groupData} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(217,19%,27%)" />
               <XAxis type="number" stroke="#94a3b8" />
-              <YAxis type="category" dataKey="name" width={120} stroke="#94a3b8" tick={{ fontSize: 11 }} />
+              <YAxis type="category" dataKey="name" width={isMobile ? 96 : 120} stroke="#94a3b8" tick={{ fontSize: 11 }} />
               <Tooltip contentStyle={tooltipStyle} />
               <Bar dataKey="value" radius={[0, 6, 6, 0]}>
                 {groupData.map((entry, i) => (
@@ -158,7 +160,7 @@ export default function GroupsTab({ data }: Props) {
             <BarChart data={callerData} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(217,19%,27%)" />
               <XAxis type="number" stroke="#94a3b8" />
-              <YAxis type="category" dataKey="name" width={150} stroke="#94a3b8" tick={{ fontSize: 11 }} />
+              <YAxis type="category" dataKey="name" width={isMobile ? 96 : 150} stroke="#94a3b8" tick={{ fontSize: 11 }} />
               <Tooltip contentStyle={tooltipStyle} />
               <Bar dataKey="value" radius={[0, 6, 6, 0]}>
                 {callerData.map((_, i) => <Cell key={i} fill={PALETTE[i % PALETTE.length]} />)}

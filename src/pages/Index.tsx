@@ -65,18 +65,18 @@ export default function Index() {
 
       <TopNavBar />
 
-      <div className="max-w-[1440px] mx-auto px-6 py-6">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6">
         {/* Page Header */}
         <div className="mb-5 flex items-end justify-between flex-wrap gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-foreground tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">
               Complaint Analysis
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
               {data.company} · {data.branch}
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {!loading && count > 0 && (
               <Link
                 to="/executive-brief"

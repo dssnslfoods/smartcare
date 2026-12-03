@@ -1,3 +1,4 @@
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer,
   BarChart, Bar, XAxis, YAxis, CartesianGrid
@@ -37,6 +38,7 @@ function renderCustomLabel({ cx, cy, midAngle, innerRadius, outerRadius, percent
 }
 
 export default function ProblemsTab({ data }: Props) {
+  const isMobile = useIsMobile();
   const { status: ttsStatus, supported, speak, pause, cancel } = useTTS();
 
   const problemData = Object.entries(data.problem_type).map(([name, value]) => ({ name, value }));
@@ -130,7 +132,7 @@ export default function ProblemsTab({ data }: Props) {
             <BarChart data={closeRateData} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(217,19%,27%)" />
               <XAxis type="number" domain={[0, 100]} stroke="#94a3b8" tickFormatter={(v: number) => `${v}%`} />
-              <YAxis type="category" dataKey="name" width={140} stroke="#94a3b8" tick={{ fontSize: 11 }} />
+              <YAxis type="category" dataKey="name" width={isMobile ? 96 : 140} stroke="#94a3b8" tick={{ fontSize: 11 }} />
               <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => `${v}%`} />
               <Bar dataKey="rate" radius={[0, 6, 6, 0]}>
                 {closeRateData.map((d, i) => <Cell key={i} fill={d.fill} />)}
@@ -155,7 +157,7 @@ export default function ProblemsTab({ data }: Props) {
           <BarChart data={subProblemData} layout="vertical">
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(217,19%,27%)" />
             <XAxis type="number" stroke="#94a3b8" />
-            <YAxis type="category" dataKey="name" width={200} stroke="#94a3b8" tick={{ fontSize: 11 }} />
+            <YAxis type="category" dataKey="name" width={isMobile ? 96 : 200} stroke="#94a3b8" tick={{ fontSize: 11 }} />
             <Tooltip contentStyle={tooltipStyle} />
             <Bar dataKey="value" radius={[0, 4, 4, 0]}>
               {subProblemData.map((_, i) => <Cell key={i} fill={PALETTE[i]} />)}

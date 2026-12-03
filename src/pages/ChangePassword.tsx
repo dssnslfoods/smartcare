@@ -103,7 +103,7 @@ export default function ChangePassword() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/20 mb-4">
             <KeyRound className="h-8 w-8 text-amber-500" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">ตั้งรหัสผ่านใหม่</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground">ตั้งรหัสผ่านใหม่</h1>
           <p className="text-sm text-muted-foreground mt-2 max-w-xs mx-auto">
             เพื่อความปลอดภัย กรุณาเปลี่ยนรหัสผ่านก่อนเข้าใช้งานระบบ
           </p>

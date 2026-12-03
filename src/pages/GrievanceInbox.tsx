@@ -176,10 +176,10 @@ export default function GrievanceInbox() {
     <div className="min-h-screen bg-background text-foreground">
       <TopNavBar />
 
-      <div className="max-w-[1440px] mx-auto px-6 py-6">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-foreground tracking-tight">ร้องเรียนภายใน</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">ร้องเรียนภายใน</h1>
             <p className="text-sm text-muted-foreground mt-1">
               ทั้งหมด <span className="text-primary font-semibold">{rows.length}</span> เรื่อง
               {unopenedCount > 0 && <> · ยังไม่เปิดอ่าน <span className="text-amber-500 font-semibold">{unopenedCount}</span> เรื่อง</>}
@@ -218,7 +218,7 @@ export default function GrievanceInbox() {
             {/* Table */}
             <div className="glass rounded-2xl overflow-hidden">
               <div className="overflow-x-auto">
-                <Table>
+                <Table className="min-w-[480px]">
                   <TableHeader>
                     <TableRow>
                       <TableHead className="w-[130px]">เลขที่</TableHead>

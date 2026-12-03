@@ -187,10 +187,10 @@ export default function CallCountAdjust() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <TopNavBar />
-      <div className="max-w-[1440px] mx-auto px-6 py-6">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-foreground tracking-tight flex items-center gap-2">
+            <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight flex items-center gap-2">
               <PhoneCall className="h-5 w-5 text-primary" />
               กรอกจำนวน Call ย้อนหลัง <NewBadge className="ml-1 text-[10px]" />
             </h1>
@@ -199,7 +199,7 @@ export default function CallCountAdjust() {
             </p>
           </div>
           {progress && (
-            <div className="glass rounded-2xl px-4 py-3 w-[320px]">
+            <div className="glass rounded-2xl px-4 py-3 w-full sm:w-[320px]">
               <div className="flex items-center justify-between text-xs mb-2">
                 <span className="text-muted-foreground">ตรวจจำนวน Call แล้ว</span>
                 <span className="font-semibold tabular-nums">
@@ -215,12 +215,12 @@ export default function CallCountAdjust() {
         {/* Filters */}
         <div className="glass rounded-2xl p-4 mb-4">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="relative w-[200px]">
+            <div className="relative w-full sm:w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input placeholder="ค้นหาเลขที่..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 h-9 text-sm" />
             </div>
             <Select value={filterReview} onValueChange={v => setFilterReview(v as ReviewFilter)}>
-              <SelectTrigger className="h-9 w-[160px] text-sm"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="h-9 w-[calc(50%-0.375rem)] sm:w-[160px] text-sm"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="UNREVIEWED">ยังไม่ตรวจ</SelectItem>
                 <SelectItem value="REVIEWED">ตรวจแล้ว</SelectItem>
@@ -228,7 +228,7 @@ export default function CallCountAdjust() {
               </SelectContent>
             </Select>
             <Select value={filterCompany} onValueChange={changeCompany}>
-              <SelectTrigger className="h-9 w-[160px] text-sm"><SelectValue placeholder="บริษัท" /></SelectTrigger>
+              <SelectTrigger className="h-9 w-[calc(50%-0.375rem)] sm:w-[160px] text-sm"><SelectValue placeholder="บริษัท" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">ทุกบริษัท</SelectItem>
                 {companies.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
@@ -236,7 +236,7 @@ export default function CallCountAdjust() {
             </Select>
             {filterCompany !== "ALL" && (
               <Select value={filterBranch} onValueChange={setFilterBranch}>
-                <SelectTrigger className="h-9 w-[150px] text-sm"><SelectValue placeholder="สาขา" /></SelectTrigger>
+                <SelectTrigger className="h-9 w-[calc(50%-0.375rem)] sm:w-[150px] text-sm"><SelectValue placeholder="สาขา" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="ALL">ทุกสาขา</SelectItem>
                   {branches.map(b => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
@@ -263,7 +263,7 @@ export default function CallCountAdjust() {
         {/* Table */}
         <div className="glass rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
-            <Table>
+            <Table className="min-w-[860px]">
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-[160px]">เลขที่</TableHead>

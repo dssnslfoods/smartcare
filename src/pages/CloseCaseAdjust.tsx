@@ -73,7 +73,7 @@ function DatePickerInput({ value, onChange, placeholder }: { value: Date | undef
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" className="h-9 w-[155px] justify-start text-sm font-normal gap-2">
+        <Button variant="outline" className="h-9 w-[136px] sm:w-[155px] justify-start text-sm font-normal gap-2">
           <CalendarIcon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
           {value ? <span>{format(value, "d MMM yyyy", { locale: th })}</span>
                  : <span className="text-muted-foreground">{placeholder}</span>}
@@ -151,7 +151,7 @@ function ComplaintDetailDialog({ id, open, onClose }: { id: string | null; open:
             </div>
 
             {/* Basic info */}
-            <div className="grid grid-cols-2 gap-4 p-4 rounded-xl bg-secondary/20">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-secondary/20">
               <DetailField label="บริษัท" value={detail.companies?.name} />
               <DetailField label="สาขา" value={detail.branches?.name} />
               <DetailField label="กลุ่มสินค้า" value={detail.product_groups?.name} />
@@ -350,9 +350,9 @@ export default function CloseCaseAdjust() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <TopNavBar />
-      <div className="max-w-[1440px] mx-auto px-6 py-6">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-foreground tracking-tight">ปรับปรุงข้อมูลปิดเคส</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">ปรับปรุงข้อมูลปิดเคส</h1>
           <p className="text-sm text-muted-foreground mt-1">แก้ไขเดือนและปีที่ปิดเคสของรายการข้อร้องเรียน</p>
         </div>
 
@@ -361,14 +361,14 @@ export default function CloseCaseAdjust() {
           {/* Row 1 */}
           <div className="flex flex-wrap items-center gap-3">
             {/* Search */}
-            <div className="relative w-[200px]">
+            <div className="relative w-full sm:w-[200px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input placeholder="ค้นหาเลขที่..." value={search}
                 onChange={e => setSearch(e.target.value)} className="pl-9 h-9 text-sm" />
             </div>
             {/* Company */}
             <Select value={filterCompany} onValueChange={setFilterCompany}>
-              <SelectTrigger className="h-9 w-[160px] text-sm"><SelectValue placeholder="บริษัท" /></SelectTrigger>
+              <SelectTrigger className="h-9 w-[calc(50%-0.375rem)] sm:w-[160px] text-sm"><SelectValue placeholder="บริษัท" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">ทุกบริษัท</SelectItem>
                 {companies.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
@@ -377,7 +377,7 @@ export default function CloseCaseAdjust() {
             {/* Branch — only when company selected and has branches */}
             {filterCompany !== "ALL" && branches.length > 0 && (
               <Select value={filterBranch} onValueChange={setFilterBranch}>
-                <SelectTrigger className="h-9 w-[155px] text-sm"><SelectValue placeholder="สาขา" /></SelectTrigger>
+                <SelectTrigger className="h-9 w-[calc(50%-0.375rem)] sm:w-[155px] text-sm"><SelectValue placeholder="สาขา" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="ALL">ทุกสาขา</SelectItem>
                   {branches.map(b => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
@@ -386,7 +386,7 @@ export default function CloseCaseAdjust() {
             )}
             {/* Status */}
             <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="h-9 w-[155px] text-sm"><SelectValue placeholder="สถานะ" /></SelectTrigger>
+              <SelectTrigger className="h-9 w-[calc(50%-0.375rem)] sm:w-[155px] text-sm"><SelectValue placeholder="สถานะ" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">ทุกสถานะ</SelectItem>
                 {statuses.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
@@ -394,7 +394,7 @@ export default function CloseCaseAdjust() {
             </Select>
             {/* Close month */}
             <Select value={filterMonth} onValueChange={setFilterMonth}>
-              <SelectTrigger className="h-9 w-[165px] text-sm"><SelectValue placeholder="เดือนปิดเคส" /></SelectTrigger>
+              <SelectTrigger className="h-9 w-[calc(50%-0.375rem)] sm:w-[165px] text-sm"><SelectValue placeholder="เดือนปิดเคส" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">ทุกเดือนปิดเคส</SelectItem>
                 {MONTHS.map((m, i) => <SelectItem key={i + 1} value={String(i + 1)}>{`${i + 1} - ${m}`}</SelectItem>)}
@@ -402,7 +402,7 @@ export default function CloseCaseAdjust() {
             </Select>
             {/* Close year */}
             <Select value={filterYear} onValueChange={setFilterYear}>
-              <SelectTrigger className="h-9 w-[115px] text-sm"><SelectValue placeholder="ปีปิดเคส" /></SelectTrigger>
+              <SelectTrigger className="h-9 w-[calc(50%-0.375rem)] sm:w-[115px] text-sm"><SelectValue placeholder="ปีปิดเคส" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="ALL">ทุกปีปิดเคส</SelectItem>
                 {YEAR_OPTIONS.map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}
@@ -428,7 +428,7 @@ export default function CloseCaseAdjust() {
                 <X className="h-3.5 w-3.5" />
               </Button>
             )}
-            <span className="ml-auto text-xs text-muted-foreground">
+            <span className="w-full sm:w-auto sm:ml-auto text-xs text-muted-foreground">
               {loading ? "กำลังโหลด..." : `แสดง ${rows.length} รายการ`}
             </span>
           </div>
@@ -437,7 +437,7 @@ export default function CloseCaseAdjust() {
         {/* Table */}
         <div className="glass rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
-            <Table>
+            <Table className="min-w-[1000px]">
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-[40px]"></TableHead>

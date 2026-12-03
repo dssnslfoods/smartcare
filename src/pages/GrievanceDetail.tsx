@@ -135,7 +135,7 @@ export default function GrievanceDetail() {
               {g.language && <Badge variant="outline" className="text-[10px] uppercase">{g.language === "en" ? "EN" : g.language === "th" ? "TH" : g.language}</Badge>}
               {g.is_anonymous && <Badge variant="outline" className="text-[10px] gap-1"><EyeOff className="h-3 w-3" />ไม่เปิดเผยตัวตน</Badge>}
             </div>
-            <h1 className="text-2xl font-bold text-foreground tracking-tight break-words">{g.subject || "-"}</h1>
+            <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight break-words">{g.subject || "-"}</h1>
             <p className="text-sm text-muted-foreground mt-1">
               {g.company_name || "-"} · {g.channel_name || "-"} · ส่งเมื่อ {fmtDay(g.submitted_on)} · อัปเดต {fmtDay(g.updated_on)}
             </p>
@@ -311,7 +311,7 @@ export default function GrievanceDetail() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <TopNavBar />
-      <div className="max-w-[1440px] mx-auto px-6 py-6">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6">
         {backLink}
         {content}
       </div>

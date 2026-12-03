@@ -714,7 +714,7 @@ function AuditTab({ overview }: { overview: GrvOverview }) {
       </div>
       <div className="glass rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
-          <Table>
+          <Table className="min-w-[760px]">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-[150px]">วันเวลา</TableHead>
@@ -814,9 +814,9 @@ export default function GrievanceSettings() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <TopNavBar />
-      <div className="max-w-[1440px] mx-auto px-6 py-6 space-y-4">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 space-y-4">
         <div>
-          <h1 className="text-2xl font-bold text-foreground tracking-tight">ตั้งค่าร้องเรียนภายใน</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">ตั้งค่าร้องเรียนภายใน</h1>
           <p className="text-sm text-muted-foreground mt-1">กำหนดช่องทาง ผู้รับเรื่อง และลิงก์/QR สำหรับพนักงาน</p>
         </div>
 
