@@ -35,7 +35,7 @@ import {
   type GrvFormField,
   type GrvFormValues,
 } from "@/lib/grievancePublicApi";
-import { buildCodeImage, saveImage } from "@/lib/grievanceCodeImage";
+import { buildCodeImage, isInAppBrowser, saveImage } from "@/lib/grievanceCodeImage";
 
 /* ------------------------------------------------------------------ */
 /* โครงหน้าร่วมของหน้าสาธารณะ (ไม่มี TopNavBar / ไม่ต้องล็อกอิน)          */
@@ -682,23 +682,45 @@ function SuccessView({
     }
   };
 
-  const [saving, setSaving] = useState(false);
+  // สร้างรูปการ์ดรหัสทันทีและแสดงบนหน้า เพื่อให้เห็น QR และบันทึกได้ด้วยการกดค้าง
+  // แม้เปิดจากเบราว์เซอร์ในแอป (เช่น LINE) ที่ดาวน์โหลดไฟล์ไม่ได้
+  const [image, setImage] = useState<{ blob: Blob; url: string } | null>(null);
+  const [imageFailed, setImageFailed] = useState(false);
+  const imageRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    let url = "";
+    let cancelled = false;
+    buildCodeImage(result.ref_no, result.tracking_code, `${window.location.origin}/g/track`, {
+      title: t("image.title"),
+      refLabel: t("success.refNo"),
+      codeLabel: t("success.trackingCode"),
+      trackAt: t("image.trackAt"),
+      secret: t("image.secret"),
+    })
+      .then((blob) => {
+        if (cancelled) return;
+        url = URL.createObjectURL(blob);
+        setImage({ blob, url });
+      })
+      .catch(() => { if (!cancelled) setImageFailed(true); });
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [result.ref_no, result.tracking_code, t]);
+
   const saveAsImage = async () => {
-    setSaving(true);
+    if (!image) return;
+    if (isInAppBrowser()) {
+      imageRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      toast.info(t("success.inAppHint"), { duration: 8000 });
+      return;
+    }
     try {
-      const blob = await buildCodeImage(result.ref_no, result.tracking_code, `${window.location.origin}/g/track`, {
-        title: t("image.title"),
-        refLabel: t("success.refNo"),
-        codeLabel: t("success.trackingCode"),
-        trackAt: t("image.trackAt"),
-        secret: t("image.secret"),
-      });
-      const outcome = await saveImage(blob, `${result.ref_no}.png`);
+      const outcome = await saveImage(image.blob, `${result.ref_no}.png`);
       if (outcome === "saved") toast.success(t("success.saveImageDone"));
     } catch {
       toast.error(t("success.saveImageFailed"));
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -713,11 +735,29 @@ function SuccessView({
       <GrvCard className="space-y-4">
         <CodeRow label={t("success.refNo")} value={result.ref_no} copyLabel={t("common.copy")} onCopy={copy} />
         <CodeRow label={t("success.trackingCode")} value={result.tracking_code} copyLabel={t("common.copy")} onCopy={copy} />
-        <div className="space-y-1.5">
-          <Button type="button" variant="secondary" className="h-12 w-full gap-2" onClick={saveAsImage} disabled={saving}>
-            {saving ? <Loader2 className="animate-spin" /> : <ImageDown />}
-            {saving ? t("success.saveImageSaving") : t("success.saveImage")}
-          </Button>
+        <div className="space-y-2">
+          {image ? (
+            <figure className="space-y-1.5">
+              <img
+                ref={imageRef}
+                src={image.url}
+                alt={`${t("success.refNo")} ${result.ref_no} · ${t("success.trackingCode")}`}
+                className="mx-auto w-full max-w-[320px] rounded-lg border border-border bg-white"
+              />
+              <figcaption className="text-center text-xs text-muted-foreground">{t("success.imageHold")}</figcaption>
+            </figure>
+          ) : !imageFailed ? (
+            <div className="flex h-24 items-center justify-center text-sm text-muted-foreground">
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              {t("success.saveImageSaving")}
+            </div>
+          ) : null}
+          {!imageFailed && (
+            <Button type="button" variant="secondary" className="h-12 w-full gap-2" onClick={saveAsImage} disabled={!image}>
+              <ImageDown />
+              {t("success.saveImage")}
+            </Button>
+          )}
           <p className="text-xs leading-relaxed text-muted-foreground">{t("success.saveImageHint")}</p>
         </div>
       </GrvCard>

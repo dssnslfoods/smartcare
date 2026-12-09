@@ -139,3 +139,8 @@ export async function saveImage(blob: Blob, filename: string): Promise<"saved" |
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
   return "saved";
 }
+
+/** เบราว์เซอร์ในแอป (LINE, Facebook, Messenger, Instagram, WeChat, Android WebView) มักดาวน์โหลด/แชร์ไฟล์ไม่ได้ */
+export function isInAppBrowser(ua: string = navigator.userAgent): boolean {
+  return /\bLine\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|KAKAOTALK|; wv\)/i.test(ua);
+}
